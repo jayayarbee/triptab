@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { POST } from "../app/api/import/route.js";
+import { handleImport as POST } from "../app/api/import/route.js";
 import { exampleNote, sampleTrip } from "../lib/trip.js";
 
 function request(note = exampleNote) {

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { exampleNote, maxExpenses, validateExpense } from "../lib/trip.js";
+import { ExpenseExtras } from "./expense-extras.jsx";
 import { ExpenseFields } from "./expense-fields.jsx";
 import { Icon } from "./icon.jsx";
 import { useTrip } from "./trip-context.jsx";
 
 export function ImportNote() {
-  const { trip, ready, saveExpenses } = useTrip();
+  const { trip, ready, saveExpenses, saving, storageError } = useTrip();
   const [note, setNote] = useState("");
   const [author, setAuthor] = useState("");
   const [drafts, setDrafts] = useState([]);
@@ -30,7 +31,7 @@ export function ImportNote() {
       const response = await fetch("/api/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ note, author, people: trip.people }),
+        body: JSON.stringify({ note, author, people: trip.people, currency: trip.currency }),
         signal: AbortSignal.timeout(28000),
       });
       const result = await response.json();
@@ -48,9 +49,9 @@ export function ImportNote() {
     }
   }
 
-  function saveDrafts(event) {
+  async function saveDrafts(event) {
     event.preventDefault();
-    const results = drafts.map(draft => validateExpense(draft, trip.people));
+    const results = drafts.map(draft => validateExpense(draft, trip.people, trip.currency));
     const invalid = results.findIndex(result => result.error);
     if (invalid !== -1) {
       setError("Draft " + (invalid + 1) + " · " + results[invalid].error);
@@ -60,7 +61,7 @@ export function ImportNote() {
       setError("Remove some drafts to stay within this trip’s expense limit.");
       return;
     }
-    saveExpenses(results.map(result => result.value));
+    if (!await saveExpenses(results.map(result => result.value))) return;
     setNotice(drafts.length === 1 ? "1 expense saved." : drafts.length + " expenses saved.");
     setDrafts([]);
     setNotes([]);
@@ -69,8 +70,8 @@ export function ImportNote() {
   }
 
   return <>
-    <div className="page-heading"><Link className="back-link" href="/"><Icon name="back" size={16} /> Overview</Link><h1>Import a trip note</h1><p>Turn a chat message into expense drafts you can edit before saving.</p></div>
-    {!trip.people.length ? <section className="panel content-panel"><Link className="button primary" href="/people">Add travelers first</Link></section> :
+    <div className="page-heading"><Link className="back-link" href="/trip"><Icon name="back" size={16} /> Overview</Link><h1>Import a trip note</h1><p>Turn a chat message into expense drafts you can edit before saving.</p></div>
+    {!trip.people.length ? <section className="panel content-panel"><Link className="button primary" href="/trip/people">Add travelers first</Link></section> :
       <div className="import-layout">
         <section className="panel content-panel"><h2>Trip note</h2>
           <form className="stack" onSubmit={readNote}>
@@ -82,16 +83,17 @@ export function ImportNote() {
           </form>
         </section>
         <section className="panel content-panel review"><h2>Review drafts</h2>
-          {error && <p role="alert" className="error">{error}</p>}
-          {notice && <p role="status" className="notice">{notice}<Link href="/">View ledger</Link></p>}
+          {(error || storageError) && <p role="alert" className="error">{error || storageError}</p>}
+          {notice && <p role="status" className="notice">{notice}<Link href="/trip">View ledger</Link></p>}
           {notes.length > 0 && <ul className="warning-box">{notes.map((item, index) => <li key={index}>{item}</li>)}</ul>}
           {drafts.length ? <form onSubmit={saveDrafts} noValidate className="stack">
             {drafts.map((draft, index) => <div className="draft" key={draft.id}>
               <div className="draft-heading"><h3>Draft {index + 1}</h3><button className="icon-button" type="button" aria-label={"Remove draft " + (index + 1)} onClick={() => { setDrafts(drafts.filter(item => item.id !== draft.id)); setError(""); }}><Icon name="trash" size={17} /></button></div>
               {draft.issue && <p className="warning-box">{draft.issue}</p>}
-              <ExpenseFields value={draft} people={trip.people} onChange={value => setDrafts(drafts.map(item => item.id === draft.id ? value : item))} />
+              <ExpenseFields value={draft} currency={draft.currency || trip.currency} people={trip.people} onChange={value => setDrafts(drafts.map(item => item.id === draft.id ? value : item))} />
+              <ExpenseExtras value={draft} base={trip.currency} onChange={update => setDrafts(current => current.map(item => item.id === draft.id ? update(item) : item))} />
             </div>)}
-            <button className="button primary" type="submit"><Icon name="check" size={17} /> Save {drafts.length} {drafts.length === 1 ? "expense" : "expenses"}</button>
+            <button className="button primary" type="submit" disabled={saving}><Icon name="check" size={17} /> Save {drafts.length} {drafts.length === 1 ? "expense" : "expenses"}</button>
           </form> : !notice && <div className="empty"><Icon name="receipt" size={24} /><p>{pending ? "Waiting for Gemini…" : "Generated drafts will appear here."}</p></div>}
         </section>
       </div>}

@@ -163,3 +163,68 @@ textarea { min-height: 148px; resize: vertical; }
   input:not([type=checkbox]), select, textarea { font-size: 16px; }
   .ledger-filter select { font-size: 13px; }
 }
+
+.login-panel { max-width: 430px; margin: 8vh auto; }
+.trip-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 16px; }
+.trip-card:hover { border-color: #87a18e; }
+.trip-card-image { margin: -18px -18px 15px; height: 110px; border-radius: 13px 13px 0 0; background: url('/goa-coast.jpg') center / cover; }
+.trip-card-totals { display: flex; align-items: center; gap: 20px; margin-top: 14px; }
+.trip-card-totals div { display: grid; }
+.trip-card-totals span { color: var(--muted); font-size: 12px; }
+.trip-card-totals svg { margin-left: auto; }
+.dialog-body .fields-grid { margin-bottom: 14px; }
+.draft .fields-grid { margin-bottom: 14px; }
+
+.trip-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+.trip-navigation-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; margin-right: auto; }
+.trip-navigation nav { flex-wrap: wrap; justify-content: flex-start; }
+.account-panel { margin: 0; }
+@media (max-width: 580px) {
+  .trip-navigation nav { width: 100%; padding: 0; }
+}
+
+.ledger-search { display: block; margin: 0 18px 12px; }
+.expense-note { overflow-wrap: anywhere; white-space: pre-wrap; }
+.transfer-content .transfers li { flex-wrap: wrap; }
+.repayment-button { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+.repayment-history { border-top: 1px solid var(--line); }
+.repayment-history summary { cursor: pointer; font-weight: 650; }
+.repayment-history ul { margin-top: 12px; }
+
+.owner-login-shell { min-height: 100svh; display: grid; align-items: center; padding-block: 32px; }
+.owner-login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); width: min(100%, 960px); margin-inline: auto; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 24px 74px #19382b17; }
+.owner-login-content { padding: clamp(28px, 5.2vw, 64px); min-width: 0; }
+.owner-login-heading { margin-block: 42px 26px; }
+.owner-login-heading h1 { font-size: clamp(36px, 5vw, 54px); line-height: 1.02; letter-spacing: -.075em; font-weight: 740; }
+.owner-login-heading p { margin-top: 10px; color: var(--muted); }
+.owner-login-form { display: grid; gap: 16px; }
+.owner-login-form input { min-height: 46px; padding-inline: 12px; }
+.owner-password { position: relative; }
+.owner-password input { padding-right: 64px; }
+.owner-password button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-height: 32px; padding-inline: 7px; color: var(--ink); border-radius: 6px; }
+.owner-submit { min-height: 46px; justify-content: space-between; }
+.owner-login-photo { background: #274b43 url("/goa-coast.jpg") center 56% / cover no-repeat; }
+@media (max-width: 720px) {
+  .owner-login-shell { padding-block: 20px; }
+  .owner-login { grid-template-columns: minmax(0, 1fr); max-width: 480px; border-radius: 18px; }
+  .owner-login-photo { grid-row: 1; min-height: clamp(96px, 26vw, 164px); }
+  .owner-login-heading { margin-block: 26px 20px; }
+}
+
+.receipt-field { margin-top: 18px; }
+.receipt-preview { max-width: min(100%, 220px); max-height: 180px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; }
+.receipt-picker { position: relative; cursor: pointer; }
+.receipt-picker:focus-within { outline: 2px solid var(--orange); outline-offset: 3px; }
+.receipt-picker:has(input:disabled) { opacity: .53; cursor: not-allowed; }
+@media (max-width: 580px) {
+  .dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); overscroll-behavior: contain; }
+  .dialog-body { padding-inline: 14px; }
+  .dialog .form-actions { position: sticky; bottom: 0; z-index: 1; background: var(--surface); padding-block: 10px max(10px, env(safe-area-inset-bottom)); }
+  .receipt-field .button, .overview-actions .button, .edit-column .icon-button { min-height: 44px; }
+  .edit-column .icon-button { min-width: 44px; }
+}
+
+.split-method { margin-bottom: 10px; }
+.split-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-top: 10px; }
+.share-summary { margin-top: 16px; }
+.share-summary summary { cursor: pointer; font-weight: 650; }

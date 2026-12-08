@@ -1,6 +1,4 @@
 import { GeistSans } from "geist/font/sans";
-import { Footer, Header } from "../components/chrome.jsx";
-import { TripProvider } from "../components/trip-context.jsx";
 import "./globals.css";
 
 export const metadata = {
@@ -9,5 +7,5 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="en" className={GeistSans.variable}><body><TripProvider><Header /><main id="content" className="shell main-shell">{children}</main><Footer /></TripProvider></body></html>;
+  return <html lang="en" className={GeistSans.variable}><body>{children}</body></html>;
 }

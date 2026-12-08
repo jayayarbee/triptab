@@ -1,43 +1,41 @@
 # TripTab
 
-TripTab helps friends keep track of shared trip expenses that would otherwise get buried in group chats. Paste a trip note, select its author, and review the extracted expense drafts before saving. The ledger shows each traveler's net balance and suggests transfers to settle the trip.
-
-**Milestone 2 · Product Hunt option.** [Splitwise](https://www.producthunt.com/products/splitwise) inspired the shared-expense ledger. TripTab builds on that idea with a note-to-draft workflow designed for informal trip messages.
-
-## Try it
-
-The Goa weekend opens with four travelers and four expenses totaling ₹10,400. The sample suggests ₹3,900 in transfers. Use **Import note → Use example note** to try the draft review. The cab should be split among all four travelers, and Priya's lunch should be split between Priya and Maya. **Trip settings** lets you rename the trip, manage travelers, or replace the example with a blank trip.
-
-The MVP stores one trip in the current browser. It uses INR and splits each expense equally among its selected travelers. The payer can be excluded. The ledger stores amounts as integer paise and assigns leftover paise in traveler order.
+TripTab is a private workspace for recording group-trip expenses, reviewing AI-generated drafts from chat notes, and determining who owes whom. The Product Hunt inspiration is [Splitwise](https://www.producthunt.com/products/splitwise).
 
 ## Local setup
 
-Use Node.js 20.9 or later.
+1. Install Node.js 20.9 or later and run `npm ci`.
+2. Create a Supabase project and run [the database migration](supabase/migrations/001_triptab.sql) in its SQL Editor.
+3. Create the owner under **Authentication → Users** and disable public sign-ups in the project.
+4. Copy `.env.example` to `.env.local`. Set `TRIPTAB_SUPABASE_URL`, `TRIPTAB_SUPABASE_KEY` (publishable key), and `TRIPTAB_OWNER_ID` (the owner's UUID).
+5. Set `GEMINI_API_KEY` for AI import. The model defaults to `gemini-3.5-flash-lite`.
+6. Run `npm run dev` and sign in at [localhost:3000](http://localhost:3000).
 
-```sh
-npm ci
-npm run dev
-```
+Use `npm test` for the automated tests and `npm run build` for the production build.
 
-Open [localhost:3000](http://localhost:3000). To enable AI import, copy `.env.example` to `.env.local`, set `GEMINI_API_KEY`, and restart the server. The default model is `gemini-3.5-flash-lite`. Set `GEMINI_MODEL` to override it.
+For **Find place**, add `TRIPTAB_GOOGLE_MAPS_KEY` to `.env.local` and restart TripTab. For local testing, get a [Google Maps Demo Key](https://mapsplatform.google.com/maps-demo-key/) with a personal Google account. TripTab sends explicit search queries to Places API (New) and saves your typed label and the selected Google place ID. If no Google key is set, you can configure `TRIPTAB_GEOAPIFY_KEY` instead via [Geoapify My Projects](https://myprojects.geoapify.com/).
 
-```sh
-npm test
-npm run build
-```
+## Workflow
 
-For Vercel, import the standalone repository as a Next.js project and configure `GEMINI_API_KEY` as a server environment variable. The key is read by the import route. The note and traveler names are sent to Gemini.
+The first sign-in creates a Goa sample with four travelers and ₹10,400 in expenses. The dashboard shows active and completed trips and lets you create additional trips. Open a trip to edit its settings and travelers, add or import expenses, and review suggested transfers.
+
+Each trip has a base currency. Foreign-currency expenses retain the original amount, the rate from [Frankfurter](https://frankfurter.dev/), and the rate date. Equal splits use integer minor units and allocate remainders in traveler order. Expense dates, notes, and payment locations are searchable in the ledger. Record full or partial repayments from the suggested transfers and use payment history to undo an entry. Repayments update outstanding balances separately from trip spending.
+
+Gemini interprets the note in the trip's base currency. Review and fix drafts before saving. Notes and traveler names are sent to Gemini.
+
+The browser-only first version's data remains in its original browser storage. Supabase starts with its own sample ledger.
 
 ## Assignment coverage
 
 | Requirement | Implementation |
 | --- | --- |
-| React and Next.js | App Router routes for Overview, AI import, and Trip settings. Functional JSX components use props, reusable expense fields, and conditional and list rendering. |
-| State and forms | Controlled inputs, validation, event handlers, `useState`, and `useEffect`. `TripProvider` shares trip state via `createContext` and `useContext` and persists it in local storage. |
-| Tailwind CSS | Tailwind utilities and reusable styles with responsive Grid and Flexbox layouts. |
-| REST and CRUD | `fetch` calls `POST /api/import` and handles waiting and error states. The ledger supports adding, viewing, editing, and deleting expenses. |
-| Meaningful AI | Gemini resolves the selected author, extracts structured expense drafts, and flags unclear splits for review. Saving requires an explicit action. |
-
-## Credits
+| React and Next.js | App Router routes, JSX, reusable controls, and conditional rendering |
+| State and forms | Hooks, Context, controlled forms, validation, and async save feedback |
+| UI development | Tailwind CSS with responsive Grid and Flexbox layouts |
+| API integration | REST endpoints for authentication, Supabase storage, exchange rates and draft import |
+| AI integration | Gemini extracts editable expense drafts and flags unclear splits |
 
 [Goa banner photograph on Unsplash](https://images.unsplash.com/photo-1705044891058-8587734b75a9)
+
+
+Receipt photos are available on the expense form after applying the private Storage migration. The photo picker can use a phone camera or an existing image. TripTab resizes images before upload and loads receipts only for a signed-in owner. Open the app over HTTPS from your phone, or use localhost when running the server on the same device.
