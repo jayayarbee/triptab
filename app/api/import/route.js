@@ -37,18 +37,20 @@ function reasonCode(value) {
 
 async function generate(model, key, body) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  for (const [attempt, timeout] of [10000, 14500].entries()) {
+  const deadline = Date.now() + 24500;
+  for (let attempt = 0; ; attempt++) {
+    const wait = 700 * 2 ** attempt;
     try {
       const response = await fetch(endpoint, {
-        method: "POST", signal: AbortSignal.timeout(timeout),
+        method: "POST", signal: AbortSignal.timeout(Math.max(1, Math.min(10000, deadline - Date.now()))),
         headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body,
       });
-      if (attempt || response.status < 500) return response;
+      if (attempt === 2 || response.status < 500 || deadline - Date.now() <= wait) return response;
       await response.body?.cancel();
     } catch (error) {
-      if (attempt || !(error instanceof TypeError || error.name === "TimeoutError")) throw error;
+      if (attempt === 2 || deadline - Date.now() <= wait || !(error instanceof TypeError || error.name === "TimeoutError")) throw error;
     }
-    await delay(400);
+    await delay(wait);
   }
 }
 
@@ -86,6 +88,7 @@ export async function handleImport(request) {
         code: reasonCode(error?.status),
         reasons: Array.isArray(error?.details) ? error.details.map(detail => reasonCode(detail?.reason)).filter(Boolean) : [],
       });
+      if (response.status >= 500) return Response.json({ error: "Gemini is temporarily unavailable. Your note is still here, so you can try again in a moment." }, { status: 503 });
       const message = [401, 403, 404].includes(response.status)
         ? "Gemini is unavailable with the current server configuration."
         : "Gemini couldn’t process the note. Try again in a moment.";
