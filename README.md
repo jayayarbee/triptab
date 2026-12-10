@@ -2,6 +2,8 @@
 
 TripTab is a private workspace for recording group-trip expenses, reviewing AI-generated drafts from chat notes, and determining who owes whom. The Product Hunt inspiration is [Splitwise](https://www.producthunt.com/products/splitwise).
 
+[Live owner sign-in](https://triptab-delta.vercel.app/) · [Desktop screenshot](docs/screenshots/owner-sign-in-desktop.png) · [Mobile screenshot](docs/screenshots/owner-sign-in-mobile.png)
+
 ## Local setup
 
 1. Install Node.js 20.9 or later and run `npm ci`.
