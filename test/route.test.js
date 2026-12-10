@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleImport as POST } from "../app/api/import/route.js";
-import { POST as demoImport } from "../app/api/demo/import/route.js";
 import { exampleNote, sampleTrip } from "../lib/trip.js";
 
 function request(note = exampleNote) {
@@ -45,26 +44,4 @@ test("import returns editable drafts and keeps an unclear split unresolved", asy
   assert.deepEqual(items[2].participants, []);
   assert.match(items[2].issue, /split is unclear/);
   assert.deepEqual(notes, ["Review dinner."]);
-});
-
-test("public demo sends only the fixed sample and rejects cross-site requests", async t => {
-  const previousKey = process.env.GEMINI_API_KEY;
-  process.env.GEMINI_API_KEY = "test-only";
-  t.after(() => {
-    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = previousKey;
-  });
-  const provider = t.mock.method(globalThis, "fetch", async () => Response.json({
-    candidates: [{ content: { parts: [{ text: '{"expenses":[],"notes":[]}' }] } }],
-  }));
-  const demoRequest = origin => new Request("https://triptab.example/api/demo/import", {
-    method: "POST", headers: { origin, host: "triptab.example" }, body: '{"note":"A different note"}',
-  });
-  assert.equal((await demoImport(demoRequest("https://cross-site.example"))).status, 403);
-  assert.equal(provider.mock.calls.length, 0);
-  assert.equal((await demoImport(demoRequest("https://triptab.example"))).status, 200);
-  const body = JSON.parse(provider.mock.calls[0].arguments[1].body);
-  assert.deepEqual(JSON.parse(body.contents[0].parts[0].text), {
-    note: exampleNote, people: sampleTrip.people, author: "a", currency: "INR",
-  });
 });

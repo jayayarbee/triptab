@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Icon } from "./icon.jsx";
 
 export function OwnerLogin({ configured }) {
@@ -42,7 +41,6 @@ export function OwnerLogin({ configured }) {
         {error && <p className="error" role="alert">{error}</p>}
         <button className="button primary owner-submit" disabled={pending || !configured}>{pending ? "Signing in…" : "Sign in"}<Icon name="arrow" size={18} /></button>
       </form>
-      <Link className="button secondary mt-4" href="/demo">Try the interactive demo<Icon name="arrow" size={17} /></Link>
     </div>
     <div className="owner-login-photo" aria-hidden="true" />
   </section>;

@@ -2,8 +2,6 @@
 
 TripTab is a private workspace for recording group-trip expenses, reviewing AI-generated drafts from chat notes, and determining who owes whom. The Product Hunt inspiration is [Splitwise](https://www.producthunt.com/products/splitwise).
 
-The public demo at `/demo` opens a sample trip without an account. Try adding an expense, reviewing suggested repayments, or choosing **Import note** to run the example through Gemini. The resulting drafts are editable before saving. Demo changes are stored in the current browser tab.
-
 ## Local setup
 
 1. Install Node.js 20.9 or later and run `npm ci`.
@@ -14,6 +12,8 @@ The public demo at `/demo` opens a sample trip without an account. Try adding an
 6. Run `npm run dev` and sign in at [localhost:3000](http://localhost:3000).
 
 Use `npm test` for the automated tests and `npm run build` for the production build.
+
+For Vercel, set the variables from `.env.example` in the production environment. The site accepts only the configured Supabase owner account. Keep `GEMINI_API_KEY` and any places API key in server-side environment variables.
 
 For **Find place**, add `TRIPTAB_GOOGLE_MAPS_KEY` to `.env.local` and restart TripTab. For local testing, get a [Google Maps Demo Key](https://mapsplatform.google.com/maps-demo-key/) with a personal Google account. TripTab sends explicit search queries to Places API (New) and saves your typed label and the selected Google place ID. If no Google key is set, you can configure `TRIPTAB_GEOAPIFY_KEY` instead via [Geoapify My Projects](https://myprojects.geoapify.com/).
 
