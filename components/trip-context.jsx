@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
-import { referencesTraveler, getBalances, getTransfers } from "../lib/trip.js";
+import { referencesTraveler, getBalances, getTransfers, sampleTrip, maxExpenses } from "../lib/trip.js";
 
 const TripContext = createContext(null);
 export const emptyTrip = { name: "", currency: "INR", status: "Planned", people: [], expenses: [] };
@@ -98,4 +98,49 @@ export function TripProvider({ children }) {
 
 export function useTrip() {
   return useContext(TripContext);
+}
+
+const demoTrip = { ...sampleTrip, currency: "INR", status: "Active", settlements: [] };
+const demoStorage = "triptab.demo.v1";
+
+export function DemoTripProvider({ children }) {
+  const [trip, setTrip] = useState(demoTrip);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(demoStorage));
+      if (Array.isArray(saved?.expenses) && Array.isArray(saved?.settlements)) {
+        setTrip({ ...demoTrip, expenses: saved.expenses, settlements: saved.settlements });
+      }
+    } catch { /* The sample works without browser storage. */ }
+    setReady(true);
+  }, []);
+
+  function save(next) {
+    setTrip(next);
+    try { sessionStorage.setItem(demoStorage, JSON.stringify({ expenses: next.expenses, settlements: next.settlements })); }
+    catch { /* The current page still preserves the changes in memory. */ }
+    return true;
+  }
+
+  function saveExpenses(values, editId) {
+    const expenses = editId
+      ? trip.expenses.map(item => item.id === editId ? { ...values[0], id: editId } : item)
+      : [...trip.expenses, ...values.map(value => ({ ...value, id: crypto.randomUUID() }))];
+    return expenses.length <= maxExpenses && save({ ...trip, expenses });
+  }
+
+  function recordSettlement({ from, to, amount }) {
+    const suggested = getTransfers(getBalances(trip.people, trip.expenses, trip.settlements))
+      .find(transfer => transfer.from === from && transfer.to === to);
+    if (!suggested || !Number.isSafeInteger(amount) || amount <= 0 || amount > suggested.amount || trip.settlements.length >= 250) return false;
+    return save({ ...trip, settlements: [...trip.settlements, { from, to, amount, id: crypto.randomUUID(), date: new Date().toISOString() }] });
+  }
+
+  return <TripContext.Provider value={{
+    demo: true, trip, ready, saveExpenses, recordSettlement,
+    deleteExpense: id => save({ ...trip, expenses: trip.expenses.filter(item => item.id !== id) }),
+    undoSettlement: id => save({ ...trip, settlements: trip.settlements.filter(item => item.id !== id) }),
+  }}>{children}</TripContext.Provider>;
 }

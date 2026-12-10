@@ -2,10 +2,12 @@
 
 TripTab is a private workspace for recording group-trip expenses, reviewing AI-generated drafts from chat notes, and determining who owes whom. The Product Hunt inspiration is [Splitwise](https://www.producthunt.com/products/splitwise).
 
+The public demo at `/demo` opens a sample trip without an account. Try adding an expense, reviewing suggested repayments, or choosing **Import note** to run the example through Gemini. The resulting drafts are editable before saving. Demo changes are stored in the current browser tab.
+
 ## Local setup
 
 1. Install Node.js 20.9 or later and run `npm ci`.
-2. Create a Supabase project and run [the database migration](supabase/migrations/001_triptab.sql) in its SQL Editor.
+2. Create a Supabase project and run the [trip database migration](supabase/migrations/001_triptab.sql) and [private receipt storage migration](supabase/migrations/002_receipts.sql) in its SQL Editor.
 3. Create the owner under **Authentication → Users** and disable public sign-ups in the project.
 4. Copy `.env.example` to `.env.local`. Set `TRIPTAB_SUPABASE_URL`, `TRIPTAB_SUPABASE_KEY` (publishable key), and `TRIPTAB_OWNER_ID` (the owner's UUID).
 5. Set `GEMINI_API_KEY` for AI import. The model defaults to `gemini-3.5-flash-lite`.

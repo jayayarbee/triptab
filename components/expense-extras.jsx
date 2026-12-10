@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { currencies } from "../lib/currencies.js";
 
-export function ExpenseExtras({ value, onChange, base }) {
+export function ExpenseExtras({ value, onChange, base, demo }) {
   const searchVersion = useRef(0);
   const [search, setSearch] = useState(null);
   const [rateError, setRateError] = useState("");
@@ -37,12 +37,12 @@ export function ExpenseExtras({ value, onChange, base }) {
     finally { setQuoting(false); }
   }
   return <div className="field-wide stack">
-    <label className="field">Expense currency<select value={currency} onChange={event => onChange(current => ({ ...current, currency: event.target.value, rate: undefined, rateDate: undefined }))}>{currencies.map(code => <option key={code}>{code}</option>)}</select></label>
+    {!demo && <label className="field">Expense currency<select value={currency} onChange={event => onChange(current => ({ ...current, currency: event.target.value, rate: undefined, rateDate: undefined }))}>{currencies.map(code => <option key={code}>{code}</option>)}</select></label>}
     {currency !== base && <div className="stack"><button type="button" className="button secondary" disabled={quoting} onClick={quote}>{quoting ? "Fetching rate…" : "Fetch exchange rate"}</button>
       {value.rate && <p className="hint">1 {currency} = {value.rate} {base} · {value.rateDate}</p>}
       {rateError && <p className="error" role="alert">{rateError}</p>}</div>}
     <label className="field">Payment location<input maxLength={200} value={value.location?.label || ""} onChange={event => { const label = event.target.value; searchVersion.current++; setSearch(null); onChange(current => ({ ...current, location: { label } })); }} placeholder="Venue or address" /></label>
-    <button className="button secondary" type="button" disabled={visibleSearch?.pending || query.length < 3} onClick={lookup}>{visibleSearch?.pending ? "Searching..." : "Find place"}</button>
+    {!demo && <button className="button secondary" type="button" disabled={visibleSearch?.pending || query.length < 3} onClick={lookup}>{visibleSearch?.pending ? "Searching..." : "Find place"}</button>}
     {visibleSearch?.error && <p className="error" role="alert">{visibleSearch.error}</p>}
     {visibleSearch?.places && (visibleSearch.places.length ? <ul className="stack">
       {visibleSearch.places.map((place, index) => <li key={index}><button className="button secondary" type="button" onClick={() => {

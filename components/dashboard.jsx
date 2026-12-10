@@ -11,7 +11,7 @@ import { ReceiptField, receiptUrl, removeUnusedReceipt, uploadReceipt } from "./
 import { useTrip } from "./trip-context.jsx";
 
 function ExpenseDialog({ expense, quick, onClose }) {
-  const { trip, saveExpenses, deleteExpense, saving, storageError } = useTrip();
+  const { demo, trip, saveExpenses, deleteExpense, saving, storageError } = useTrip();
   const [draft, setDraft] = useState(() => {
     const value = expenseDraft(expense, trip.people, trip.currency);
     if (!quick) return value;
@@ -71,10 +71,10 @@ function ExpenseDialog({ expense, quick, onClose }) {
     <form onSubmit={save} className="dialog-body">
       <ExpenseFields value={draft} onChange={setDraft} people={trip.people} currency={draft.currency || trip.currency} compact={!expanded} />
       {!expanded && <button type="button" className="button secondary" onClick={() => setExpanded(true)}>More details</button>}
-      {expanded && <><ExpenseExtras value={draft} onChange={setDraft} base={trip.currency} />
-      <ReceiptField receiptId={draft.receiptId} file={photo} busy={busy} onPreparing={setPreparing}
+      {expanded && <><ExpenseExtras value={draft} onChange={setDraft} base={trip.currency} demo={demo} />
+      {!demo && <ReceiptField receiptId={draft.receiptId} file={photo} busy={busy} onPreparing={setPreparing}
         onFile={file => { discardStaged(); setPhoto(file); }}
-        onRemove={() => { discardStaged(); setPhoto(null); setDraft(current => ({ ...current, receiptId: undefined })); }} /></>}
+        onRemove={() => { discardStaged(); setPhoto(null); setDraft(current => ({ ...current, receiptId: undefined })); }} />}</>}
       {storageError && <p className="error" role="alert">{storageError}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {confirmDelete ? <div className="warning-box"><p>Delete this expense from the trip?</p><div className="flex flex-wrap gap-2"><button className="button danger" type="button" disabled={busy} onClick={async () => { if (await deleteExpense(expense.id)) { discardStaged(); removeUnusedReceipt(expense.receiptId); onClose("Expense deleted."); } }}>Delete expense</button><button type="button" className="button secondary" onClick={() => setConfirmDelete(false)}>Keep expense</button></div></div> :
@@ -189,7 +189,7 @@ function ShareSummary({ trip, transfers }) {
 }
 
 export function Dashboard() {
-  const { trip, ready } = useTrip();
+  const { demo, trip, ready } = useTrip();
   const [quick, setQuick] = useState(false);
   const [editing, setEditing] = useState(undefined);
   const [notice, setNotice] = useState("");
@@ -201,11 +201,11 @@ export function Dashboard() {
   return <>
     <section className={`trip-banner${trip.sample ? " trip-banner-sample" : ""}`} aria-labelledby="trip-title">
       <div className="trip-copy"><p className="trip-kicker"><Icon name={trip.sample ? "pin" : "suitcase"} size={15} />{trip.sample ? "SAMPLE TRIP" : "TRIP OVERVIEW"}</p><h1 id="trip-title">{trip.name}</h1>
-      <div className="banner-members"><div className="avatar-stack">{trip.people.slice(0, 5).map((person, index) => <Avatar person={person} index={index} key={person.id} />)}</div><Link href="/trip/people">{trip.people.length} {trip.people.length === 1 ? "traveler" : "travelers"}<Icon name="arrow" size={14} /></Link></div></div>
+      <div className="banner-members"><div className="avatar-stack">{trip.people.slice(0, 5).map((person, index) => <Avatar person={person} index={index} key={person.id} />)}</div>{demo ? <span>{trip.people.length} travelers</span> : <Link href="/trip/people">{trip.people.length} {trip.people.length === 1 ? "traveler" : "travelers"}<Icon name="arrow" size={14} /></Link>}</div></div>
     </section>
     <div className="overview-actions"><div><h2>Trip overview</h2><p>Track shared costs and settle up.</p></div><div className="flex flex-wrap gap-2">
       {trip.people.length > 0 && <button type="button" className="button secondary" disabled={!ready || trip.expenses.length >= maxExpenses} onClick={() => { setNotice(""); setQuick(true); setEditing(null); }}>Quick add</button>}
-      <Link href="/trip/import" className="button secondary"><Icon name="spark" size={17} /> Import note</Link>
+      <Link href={demo ? "/demo/import" : "/trip/import"} className="button secondary"><Icon name="spark" size={17} /> Import note</Link>
       {trip.people.length ? <button type="button" className="button primary" disabled={!ready || trip.expenses.length >= maxExpenses} onClick={() => { setNotice(""); setQuick(false); setEditing(null); }}><Icon name="plus" size={19} /> Add expense</button> : <Link href="/trip/people" className="button primary"><Icon name="plus" size={19} /> Add travelers</Link>}</div></div>
     {notice && <p className="notice" role="status"><Icon name="check" size={16} />{notice}</p>}
     <div className="metric-grid">
