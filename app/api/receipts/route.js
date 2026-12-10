@@ -50,7 +50,7 @@ export async function DELETE(request) {
   const id = new URL(request.url).searchParams.get("id");
   if (!receiptIdPattern.test(id || "")) return result("Receipt not found.", 404);
   try {
-    const trips = await supabase("/rest/v1/triptab_trips?select=data", { token: session.token });
+    const trips = await supabase("/rest/v1/triptab_trips?select=data&owner_id=eq." + encodeURIComponent(session.user.id), { token: session.token });
     if (!trips.ok) return result("Could not verify whether this receipt is in use.", 503);
     const rows = await trips.json();
     if (rows.some(({ data }) => data.expenses?.some(item => item.receiptId === id))) return result("This receipt is still attached to an expense.", 409);

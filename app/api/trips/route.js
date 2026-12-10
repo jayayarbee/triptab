@@ -13,7 +13,8 @@ export async function GET() {
   const session = await getSession();
   if (!session) return response("Sign in to view your trips.", 401);
   try {
-    const result = await supabase(table + "?select=id,data,revision&order=created_at.asc", session);
+    const ownerFilter = "owner_id=eq." + encodeURIComponent(session.user.id);
+    const result = await supabase(table + "?select=id,data,revision&order=created_at.asc&" + ownerFilter, session);
     if (!result.ok) throw new Error();
     let rows = await result.json();
     if (!rows.length) {
@@ -24,7 +25,7 @@ export async function GET() {
       if (!seed.ok) throw new Error();
       rows = await seed.json();
       if (!rows.length) {
-        const existing = await supabase(table + "?id=eq." + sampleId, session);
+        const existing = await supabase(table + "?id=eq." + sampleId + "&" + ownerFilter, session);
         if (!existing.ok) throw new Error();
         rows = await existing.json();
       }
@@ -50,7 +51,8 @@ export async function PUT(request) {
         data.expenses.some(expense => !validExpenseSplit(expense)) ||
         !validSettlements(data.settlements, data.people)) return response("Invalid trip details.", 400);
 
-    const url = revision ? table + "?id=eq." + id + "&revision=eq." + revision : table;
+    const ownerFilter = "owner_id=eq." + encodeURIComponent(session.user.id);
+    const url = revision ? table + "?id=eq." + id + "&revision=eq." + revision + "&" + ownerFilter : table;
     const body = revision ? {data, revision: revision + 1} : {id, owner_id: session.user.id, data};
     const result = await supabase(url, { token: session.token, method: revision ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(body) });
     if (result.status === 409) return response("The trip already exists. Reload before retrying.", 409);

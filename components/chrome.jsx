@@ -39,6 +39,7 @@ export function SignOut() {
     try {
       const response = await fetch("/api/session", { method: "DELETE" });
       if (!response.ok) throw new Error();
+      try { sessionStorage.removeItem("triptab.current"); } catch { /* Sign-out still clears the session cookie. */ }
       window.location.assign("/login");
     } catch {
       setError("Could not sign out. Try again.");

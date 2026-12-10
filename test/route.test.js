@@ -62,3 +62,18 @@ test("import retries a transient provider error and never saves truncated drafts
   assert.equal(response.status, 422);
   assert.match((await response.json()).error, /Split the note/);
 });
+
+test("foreign-currency items stay out of the draft list even if Gemini includes them", async t => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "test-only";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+  });
+  const item = { title: "Dinner", amount: "65", currency: "EUR", payer: "a", participants: ["a", "p"], category: "Food", issue: "" };
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({ expenses: [item], notes: [] }) }] } }],
+  }));
+  const response = await POST(request("I paid 65 EUR for dinner with Priya."));
+  assert.deepEqual(await response.json(), { items: [], notes: ["Dinner uses EUR. Enter it manually to save the exchange rate."] });
+});
