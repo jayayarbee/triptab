@@ -45,3 +45,20 @@ test("import returns editable drafts and keeps an unclear split unresolved", asy
   assert.match(items[2].issue, /split is unclear/);
   assert.deepEqual(notes, ["Review dinner."]);
 });
+
+test("import retries a transient provider error and never saves truncated drafts", async t => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "test-only";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+  });
+  const provider = t.mock.method(globalThis, "fetch", async () => Response.json({
+    candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: '{"expenses":[' }] } }],
+  }));
+  provider.mock.mockImplementationOnce(async () => new Response(null, { status: 503 }));
+  const response = await POST(request());
+  assert.equal(provider.mock.calls.length, 2);
+  assert.equal(response.status, 422);
+  assert.match((await response.json()).error, /Split the note/);
+});
